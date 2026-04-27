@@ -12,24 +12,20 @@ __all__ = [
 
 def _section_property(header):
     def getter(self):
-        return self.sections[header]
+        pass
 
     def setter(self, value):
-        section_type = self.SECTIONS[header]
-        if isinstance(value, section_type):
-            self.sections[header] = value
-        else:
-            self.sections[header].set_data(value)
+        pass
 
     return property(getter, setter)
 
 
 def _info_property(field):
     def getter(self):
-        return self.fields[field]
+        pass
 
     def setter(self, value):
-        self.fields[field] = value
+        pass
 
     return property(getter, setter)
 
@@ -78,80 +74,19 @@ class Document(object):
     def parse_file(cls, f):
         """ Parse an ASS document from a file object.
         """
-        doc = cls()
-
-        section = None
-        seen_sections = CaseInsensitiveOrderedDict()
-        for i, line in enumerate(f):
-            if i == 0:
-                bom_seqeunces = ("\xef\xbb\xbf", "\xff\xfe", "\ufeff")
-                if any(line.startswith(seq) for seq in bom_seqeunces):
-                    raise ValueError("BOM detected. Please open the file with the proper encoding,"
-                                     " usually '%s'" % cls.PREFERRED_ENCODING.name)
-
-            line = line.strip()
-            if not line or line.startswith(';'):
-                continue
-
-            if line.startswith('[') and line.endswith(']'):
-                section_name = line[1:-1]
-                # use existing section if available (pre-generated script info, styles, events)
-                if section_name in doc.sections:
-                    section = doc.sections[section_name]
-                else:
-                    section = doc.SECTIONS.get(section_name, LineSection)(section_name)
-
-                seen_sections[section_name] = section
-                continue
-
-            if section is None:
-                raise ValueError('Content outside of any section.')
-
-            if ':' not in line:
-                # illformed, ignore
-                continue
-
-            type_name, _, line = line.partition(":")
-            line = line.lstrip()
-            section.add_line(type_name, line)
-
-        # append default sections not present in the parsed file
-        for section_name, section in doc.sections.items():
-            if section_name not in seen_sections:
-                seen_sections[section_name] = section
-
-        doc.sections = seen_sections
-
-        return doc
+        pass
 
     @classmethod
     def parse_string(cls, string):
         """ Parse an ASS document from a string.
         """
-        return cls.parse_file(string.splitlines())
+        pass
 
     @classmethod
     def is_preferred_encoding(cls, encoding):
-        try:
-            enc_codec = codecs.lookup(encoding)
-        except (LookupError, TypeError):
-            return False
-        return enc_codec == cls.PREFERRED_ENCODING
+        pass
 
     def dump_file(self, f):
         """ Dump this ASS document to a file object.
         """
-        encoding = getattr(f, 'encoding')
-        if encoding and not self.is_preferred_encoding(encoding):
-            import warnings
-            warnings.warn("It is recommended to write UTF-8 with BOM"
-                          " using the '%s' encoding" % self.PREFERRED_ENCODING.name)
-
-        first = True
-        for section in self.sections.values():
-            if not first:
-                f.write("\n")
-            for line in section.dump():
-                f.write(line)
-                f.write("\n")
-            first = False
+        pass

@@ -14,35 +14,18 @@ class Color(object):
         self.a = a
 
     def to_int(self):
-        return self.a + (self.b << 8) + (self.g << 16) + (self.r << 24)
+        pass
 
     def to_ass(self):
         """ Convert this color to a Visual Basic (ASS) color code.
         """
-        return "&H{a:02X}{b:02X}{g:02X}{r:02X}".format(**self.__dict__)
+        pass
 
     @classmethod
     def from_ass(cls, v):
         """ Convert a Visual Basic (ASS) color code into an ``Color``.
         """
-        if not v.startswith("&H"):
-            raise ValueError("color must start with &H")
-
-        rest = int(v[2:], 16)
-
-        # AABBGGRR
-        r = rest & 0xFF
-        rest >>= 8
-
-        g = rest & 0xFF
-        rest >>= 8
-
-        b = rest & 0xFF
-        rest >>= 8
-
-        a = rest & 0xFF
-
-        return cls(r, g, b, a)
+        pass
 
     def __repr__(self):
         return "{name}(r=0x{r:02x}, g=0x{g:02x}, b=0x{b:02x}, a=0x{a:02x})".format(
@@ -61,16 +44,7 @@ def _parse_int_header(s: str) -> int:
 
     https://github.com/libass/libass/blob/534a5f8299c5ab3c2782856fcb843bfea47b7afc/libass/ass.c#L318
     """
-    stripped = s.lstrip()
-    if stripped.startswith('0x') or stripped.startswith('&h') or stripped.startswith('&H'):
-        stripped = stripped[2:]
-        if m := re.match(r"^[+-]?[\dA-Fa-f]+", stripped):
-            return int(m.group(0), 16)
-    elif m := re.match(r"^[+-]?\d+", stripped):
-        return int(m.group(0))
-
-    # Invalid or empty
-    return 0
+    pass
 
 
 class _Field(object):
@@ -94,67 +68,18 @@ class _Field(object):
 
     @staticmethod
     def dump(v):
-        if v is None:
-            return ""
-
-        if isinstance(v, bool):
-            # Mimics behavior of booleans in styles,
-            # not that of field sections
-            # where "yes" and "no" would be more appropriate.
-            return str(-int(v))
-
-        if isinstance(v, timedelta):
-            return _Field.timedelta_to_ass(v)
-
-        if isinstance(v, float):
-            return "{0:g}".format(v)
-
-        if hasattr(v, "to_ass"):
-            return v.to_ass()
-
-        return str(v)
+        pass
 
     def parse(self, v):
-        if self.type is None:
-            return None
-
-        if self.type is bool:
-            # https://github.com/libass/libass/blob/534a5f8299c5ab3c2782856fcb843bfea47b7afc/libass/ass.c#L340
-            return v.strip().lower().startswith("yes") or int(v) > 0
-
-        if self.type is timedelta:
-            return _Field.timedelta_from_ass(v)
-
-        if self.type is int:
-            return _parse_int_header(v)
-
-        if hasattr(self.type, "from_ass"):
-            return self.type.from_ass(v)
-
-        return self.type(v)
+        pass
 
     @staticmethod
     def timedelta_to_ass(td):
-        r = int(td.total_seconds())
-
-        r, secs = divmod(r, 60)
-        hours, mins = divmod(r, 60)
-
-        return "{hours:.0f}:{mins:02.0f}:{secs:02.0f}.{csecs:02}".format(
-            hours=hours,
-            mins=mins,
-            secs=secs,
-            csecs=td.microseconds // 10000
-        )
+        pass
 
     @staticmethod
     def timedelta_from_ass(v):
-        secs_str, _, csecs = v.partition(".")
-        hours, mins, secs = map(int, secs_str.split(":"))
-
-        r = hours * 60 * 60 + mins * 60 + secs + int(csecs) * 1e-2
-
-        return timedelta(seconds=r)
+        pass
 
 
 class _WithFieldMeta(type):

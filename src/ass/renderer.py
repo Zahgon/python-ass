@@ -26,20 +26,7 @@ class Image(ctypes.Structure):
 
     @property
     def rgba(self):
-        color = self.color
-
-        a = color & 0xff
-        color >>= 8
-
-        b = color & 0xff
-        color >>= 8
-
-        g = color & 0xff
-        color >>= 8
-
-        r = color & 0xff
-
-        return (r, g, b, a)
+        pass
 
     def __getitem__(self, loc):
         x, y = loc
@@ -64,18 +51,14 @@ def _make_libass_setter(name, types):
     fun.argtypes = [ctypes.c_void_p] + types
 
     def setter(self, v):
-        if len(types) == 1:
-            fun(ctypes.byref(self), v)
-        else:
-            fun(ctypes.byref(self), *v)
-        self._internal_fields[name] = v
+        pass
 
     return setter
 
 
 def _make_libass_property(name, types):
     def getter(self):
-        return self._internal_fields.get(name)
+        pass
 
     return property(getter, _make_libass_setter(name, types))
 
@@ -107,40 +90,22 @@ class Context(ctypes.Structure):
 
     @property
     def style_overrides(self):
-        return [buf.value for buf in self._style_overrides_buffers]
+        pass
 
     @style_overrides.setter
     def style_overrides(self, xs):
-        self._style_overrides_buffers = [ctypes.create_string_buffer(x)
-                                         for x in xs]
-
-        if self._style_overrides_buffers:
-            ptr = (ctypes.c_char_p * len(self._style_overrides_buffers))(*[
-                ctypes.addressof(buf)
-                for buf in self._style_overrides_buffers
-            ])
-        else:
-            ptr = ctypes.POINTER(ctypes.c_char_p)()
-
-        _libass.ass_set_style_overrides(
-            ctypes.byref(self),
-            ptr)
+        pass
 
     def make_renderer(self):
         """ Make a renderer instance for rendering tracks. """
-        renderer = _libass.ass_renderer_init(ctypes.byref(self)).contents
-        renderer._after_init(self)
-        return renderer
+        pass
 
     def parse_to_track(self, data, codepage="UTF-8"):
         """ Parse ASS data to a track. """
-        return _libass.ass_read_memory(ctypes.byref(self), data, len(data),
-                                       codepage.encode("utf-8")).contents
+        pass
 
     def make_track(self):
-        track = _libass.ass_new_track(ctypes.byref(self)).contents
-        track._after_init(self)
-        return track
+        pass
 
 
 class Renderer(ctypes.Structure):
@@ -153,17 +118,7 @@ class Renderer(ctypes.Structure):
     HINTING_NATIVE = 3
 
     def _after_init(self, ctx):
-        self._ctx = ctx
-        self._fonts_set = False
-        self._internal_fields = {}
-
-        self.frame_size = (640, 480)
-        self.storage_size = (640, 480)
-        self.margins = (0, 0, 0, 0)
-        self.use_margins = True
-        self.font_scale = 1
-        self.line_spacing = 0
-        self.pixel_aspect = 1.0
+        pass
 
     def __del__(self):
         _libass.ass_renderer_done(ctypes.byref(self))
@@ -210,26 +165,10 @@ class Renderer(ctypes.Structure):
 
     def set_fonts(self, default_font=None, default_family=None,
                   fontconfig_config=None, update_fontconfig=None):
-        fc = fontconfig_config is not None
-
-        if update_fontconfig is None:
-            update_fontconfig = fontconfig_config is not None
-
-        if default_font is not None:
-            default_font = default_font.encode("utf-8")
-
-        if default_family is not None:
-            default_family = default_family.encode("utf-8")
-
-        _libass.ass_set_fonts(ctypes.byref(self), default_font, default_family,
-                              fc, fontconfig_config.encode("utf-8") or "",
-                              update_fontconfig)
-        self._fonts_set = True
+        pass
 
     def update_fonts(self):
-        if not self._fonts_set:
-            raise RuntimeError("set_fonts before updating them")
-        _libass.ass_fonts_update(ctypes.byref(self))
+        pass
 
     set_cache_limits = _make_libass_setter("ass_set_cache_limits", [
         ctypes.c_int,
@@ -238,21 +177,13 @@ class Renderer(ctypes.Structure):
 
     @staticmethod
     def timedelta_to_ms(td):
-        return int(td.total_seconds()) * 1000 + td.microseconds // 1000
+        pass
 
     def render_frame(self, track, now):
-        if not self._fonts_set:
-            raise RuntimeError("set_fonts before rendering")
-        head = _libass.ass_render_frame(ctypes.byref(self),
-                                        ctypes.byref(track),
-                                        Renderer.timedelta_to_ms(now),
-                                        ctypes.POINTER(ctypes.c_int)())
-        return ImageSequence(self, head)
+        pass
 
     def set_all_sizes(self, size):
-        self.frame_size = size
-        self.storage_size = size
-        self.pixel_aspect = 1.0
+        pass
 
 
 class Style(ctypes.Structure):
@@ -287,40 +218,13 @@ class Style(ctypes.Structure):
 
     @staticmethod
     def numpad_align(val):
-        v = (val - 1) // 3
-        if v != 0:
-            v = 3 - v
-        res = ((val - 1) % 3) + 1
-        res += v * 4
-        return res
+        pass
 
     def _after_init(self, track):
-        self._track = track
+        pass
 
     def populate(self, style):
-        self.name = style.name.encode("utf-8")
-        self.fontname = style.fontname.encode("utf-8")
-        self.fontsize = style.fontsize
-        self.primary_color = style.primary_color.to_int()
-        self.secondary_color = style.secondary_color.to_int()
-        self.outline_color = style.outline_color.to_int()
-        self.back_color = style.back_color.to_int()
-        self.bold = style.bold
-        self.italic = style.italic
-        self.underline = style.underline
-        self.strike_out = style.strike_out
-        self.scale_x = style.scale_x / 100.0
-        self.scale_y = style.scale_y / 100.0
-        self.spacing = style.spacing
-        self.angle = style.angle
-        self.border_style = style.border_style
-        self.outline = style.outline
-        self.shadow = style.shadow
-        self.alignment = Style.numpad_align(style.alignment)
-        self.margin_l = style.margin_l
-        self.margin_r = style.margin_r
-        self.margin_v = style.margin_v
-        self.encoding = style.encoding
+        pass
 
 
 class Event(ctypes.Structure):
@@ -340,49 +244,35 @@ class Event(ctypes.Structure):
     ]
 
     def _after_init(self, track):
-        self._track = track
+        pass
 
     @property
     def start(self):
-        return timedelta(milliseconds=self.start_ms)
+        pass
 
     @start.setter
     def start(self, td):
-        self.start_ms = Renderer.timedelta_to_ms(td)
+        pass
 
     @property
     def duration(self):
-        return timedelta(milliseconds=self.duration_ms)
+        pass
 
     @duration.setter
     def duration(self, td):
-        self.duration_ms = Renderer.timedelta_to_ms(td)
+        pass
 
     @property
     def style(self):
-        return self._track.styles[self.style_id].name
+        pass
 
     @style.setter
     def style(self, v):
         # NOTE: linear time every time we want to add a style
-        for i, style in enumerate(self._track.styles):
-            if style.name == v.encode("utf-8"):
-                self.style_id = i
-                return
-
-        raise ValueError("style not found")
+        pass
 
     def populate(self, event):
-        self.start = event.start
-        self.duration = event.end - event.start
-        self.layer = event.layer
-        self.style = event.style
-        self.name = event.name.encode("utf-8")
-        self.margin_l = event.margin_l
-        self.margin_r = event.margin_r
-        self.margin_v = event.margin_v
-        self.effect = event.effect.encode("utf-8")
-        self.text = event.text.encode("utf-8")
+        pass
 
 
 class Track(ctypes.Structure):
@@ -415,31 +305,21 @@ class Track(ctypes.Structure):
     ]
 
     def _after_init(self, ctx):
-        self._ctx = ctx
+        pass
 
     @property
     def styles(self):
-        if self.n_styles == 0:
-            return []
-        return ctypes.cast(self.styles_arr,
-                           ctypes.POINTER(Style * self.n_styles)).contents
+        pass
 
     @property
     def events(self):
-        if self.n_events == 0:
-            return []
-        return ctypes.cast(self.events_arr,
-                           ctypes.POINTER(Event * self.n_events)).contents
+        pass
 
     def make_style(self):
-        style = self.styles_arr[_libass.ass_alloc_style(ctypes.byref(self))]
-        style._after_init(self)
-        return style
+        pass
 
     def make_event(self):
-        event = self.events_arr[_libass.ass_alloc_event(ctypes.byref(self))]
-        event._after_init(self)
-        return event
+        pass
 
     def __del__(self):
         # XXX: we can't use ass_free_track because it assumes we've allocated
@@ -450,25 +330,7 @@ class Track(ctypes.Structure):
 
     def populate(self, doc):
         """ Convert an ASS document to a track. """
-        self.type = Track.TYPE_ASS
-
-        self.play_res_x = doc.play_res_x
-        self.play_res_y = doc.play_res_y
-        self.wrap_style = doc.wrap_style
-        self.scaled_border_and_shadow = (doc.scaled_border_and_shadow.lower() == "yes")
-
-        self.style_format = ", ".join(doc.SECTIONS[doc.STYLE_ASS_HEADER].field_order).encode()
-        self.event_format = ", ".join(doc.SECTIONS[doc.EVENTS_HEADER].field_order).encode()
-
-        for d_style in doc.styles:
-            style = self.make_style()
-            style.populate(d_style)
-
-        for d_event in doc.events:
-            if d_event.TYPE != "Dialogue":
-                continue
-            event = self.make_event()
-            event.populate(d_event)
+        pass
 
 
 _libc.free.argtypes = [ctypes.c_void_p]

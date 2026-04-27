@@ -22,26 +22,11 @@ class LineSection(abc.MutableSequence):
         self._lines = [] if lines is None else lines
 
     def dump(self):
-        yield "[{}]".format(self.name)
-
-        if self.field_order is not None:
-            yield "{}: {}".format(LineSection.FORMAT_TYPE, ", ".join(self.field_order))
-
-        for line in self._lines:
-            yield line.dump_with_type(self.field_order)
+        pass
 
     def add_line(self, type_name, raw_line):
         # field order is optional
-        if type_name.lower() == LineSection.FORMAT_TYPE.lower():
-            self.field_order = [field.strip() for field in raw_line.split(",")]
-        else:
-            if self.line_parsers is not None and type_name.lower() not in self.line_parsers:
-                raise ValueError("unexpected {} line in {}".format(type_name, self.name))
-
-            parser = (self.line_parsers[type_name.lower()]
-                      if self.line_parsers is not None
-                      else Unknown)
-            self._lines.append(parser.parse(type_name, raw_line, self.field_order))
+        pass
 
     def set_data(self, lines):
         if not isinstance(lines, abc.MutableSequence):
@@ -61,7 +46,7 @@ class LineSection(abc.MutableSequence):
         return len(self._lines)
 
     def insert(self, index, val):
-        self._lines.insert(index, val)
+        pass
 
     def __repr__(self):
         return "{}({!r}, {!r})".format(self.__class__.__name__, self.name, self._lines)
@@ -76,16 +61,10 @@ class FieldSection(abc.MutableMapping):
         self._fields = OrderedDict() if fields is None else fields
 
     def add_line(self, field_name, field):
-        if field_name in self.FIELDS:
-            field = self.FIELDS[field_name].parse(field)
-
-        self._fields[field_name] = field
+        pass
 
     def dump(self):
-        yield "[{}]".format(self.name)
-
-        for k, v in self._fields.items():
-            yield "{}: {}".format(k, _Field.dump(v))
+        pass
 
     def set_data(self, fields):
         if not isinstance(fields, abc.MutableMapping):
@@ -114,10 +93,10 @@ class FieldSection(abc.MutableMapping):
         return "{}({!r}, {!r})".format(self.__class__.__name__, self.name, self._fields)
 
     def clear(self):  # Optional, but should be faster this way
-        return self._fields.clear()
+        pass
 
     def copy(self):
-        return self.__class__(self.name, self._fields.copy())
+        pass
 
 
 class EventsSection(LineSection):

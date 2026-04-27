@@ -38,37 +38,18 @@ class _Line(object, metaclass=_WithFieldMeta):
         """ Dump an ASS line into text format. Has an optional field order
         parameter in case you have some wonky format.
         """
-        if field_order is None:
-            field_order = self.DEFAULT_FIELD_ORDER
-
-        return ",".join(_Field.dump(self.fields[field])
-                        for field in field_order)
+        pass
 
     def dump_with_type(self, field_order=None):
         """ Dump an ASS line into text format, with its type prepended. """
-        return self.TYPE + ": " + self.dump(field_order)
+        pass
 
     @classmethod
     def parse(cls, type_name, line, field_order=None):
         """ Parse an ASS line from text format. Has an optional field order
         parameter in case you have some wonky format.
         """
-        if field_order is None:
-            field_order = cls.DEFAULT_FIELD_ORDER
-
-        parts = line.split(",", len(field_order) - 1)
-
-        if len(parts) != len(field_order):
-            raise ValueError("arity of line does not match arity of field order")
-
-        fields = {}
-
-        for field_name, field in zip(field_order, parts):
-            if field_name in cls._field_mappings:
-                field = cls._field_mappings[field_name].parse(field)
-            fields[field_name] = field
-
-        return cls(**fields, type_name=type_name)
+        pass
 
     def __repr__(self):
         params = ", ".join("{}={!r}".format(self._field_attributes[name], self.fields[name])
@@ -89,7 +70,7 @@ def _parse_bool_in_style(s: str) -> bool:
 
     https://github.com/libass/libass/blob/534a5f8299c5ab3c2782856fcb843bfea47b7afc/libass/ass.c#L602-L605
     """
-    return int(s) != 0
+    pass
 
 
 class Style(_Line):
